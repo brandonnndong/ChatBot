@@ -1,0 +1,5 @@
+Chat Start: 2025-11-14 12:56:12
+[2025-11-14 12:56:21] User: now my account is locked
+[2025-11-14 12:56:22] Bot: Here's what I found in the KB:
+Your account may become locked after multiple failed login attempts. Wait 30 minutes or contact support.
+If you have forgotten your password, click on the 'Forgot Password' link on the login page. Enter your registered email address and you will receive reset instructions.

@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #edeff2;
+            font-family: "Calibri", "Roboto", sans-serif;
+        }
+        /* PAGE TITLE */
+        .page-title {
+            width: 100%;
+            text-align: center;
+            font-size: 32px;
+            font-weight: 600;
+            margin-top: 20px;
+            margin-bottom: 25px;
+            color: #4e919c;
+            letter-spacing: 0.5px;
+            padding: 10px 0;
+        }
+
+        /* ACCOUNT PANEL */
+        #accountPanel {
+            display: none;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        /* CHAT WINDOW */
+        .chat_window {
+            position: absolute;
+            width: calc(100% - 20px);
+            max-width: 800px;
+            height: 500px;
+            border-radius: 10px;
+            background-color: #fff;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .top_menu {
+            background-color: #fff;
+            width: 100%;
+            padding: 20px 0 15px;
+            box-shadow: 0 1px 30px rgba(0, 0, 0, 0.1);
+        }
+        .top_menu .title {
+            text-align: center;
+            color: #4e919c;
+            font-size: 20px;
+        }
+
+        .messages {
+            position: relative;
+            list-style: none;
+            padding: 20px 10px 0 10px;
+            margin: 0;
+            height: 250px;
+            overflow-y: auto;
+        }
+
+        .messages .message {
+            margin-bottom: 10px;
+        }
+
+        .messages .message.right .text_wrapper {
+            background-color: #c7eafc;
+            margin-right: 20px;
+            float: right;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .messages .message.left .text_wrapper {
+            background-color: #ffe6cb;
+            margin-left: 20px;
+            float: left;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .bottom_wrapper {
+            position: relative;
+            width: 100%;
+            background-color: #fff;
+            padding: 10px 20px;
+            position: absolute;
+            bottom: 0;
+        }
+
+        .bottom_wrapper .message_input_wrapper {
+            display: inline-block;
+            width: calc(100% - 140px);
+        }
+
+        .bottom_wrapper .message_input_wrapper input {
+            width: 100%;
+            border-radius: 25px;
+            border: 1px solid #bcbdc0;
+            padding: 10px 20px;
+            outline: none;
+        }
+
+        .bottom_wrapper .send_message {
+            width: 120px;
+            height: 40px;
+            display: inline-block;
+            border-radius: 25px;
+            background-color: #4e919c;
+            color: #fff;
+            text-align: center;
+            line-height: 38px;
+            cursor: pointer;
+            float: right;
+        }
+
+        /* FILE LIST */
+        #fileList {
+            list-style: none;
+            padding: 0;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        #fileList .file-item {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        #fileList .file-item:hover {
+            background-color: #4e919c;
+            color: white;
+        }
+
+        /* FOOTER */
+        .footer {
+            bottom:0;
+            left:0;
+            position:fixed;
+            width: 100%;
+            background: #4e919c;
+            text-align: center;
+            padding: 10px 0;
+            color: white;
+        }
+    </style>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+</head>
+<body>
+
+<!-- ACCOUNT BAR -->
+<div style="width:100%; background:#4e919c; padding:10px; text-align:right;">
+  <button id="accountBtn" class="btn btn-light btn-sm">Account</button>
+</div>
+
+<!-- HEADER -->
+<div class="page-title">Admin Dashboard</div>
+
+<!-- ACCOUNT PANEL -->
+<div id="accountPanel"
+    style="position: absolute;
+        top: 50px;
+        right: 10px;">
+    <h4 style="text-align:center;"
+        >{{ username }}</h4>
+    <button id="logoutBtn" class="btn btn-danger mt-3" 
+        style="margin-top:15px; text-align:center; right: 50px;">Logout</button>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+ <!-- CHAT HISTORY VIEWER -->
+<div class="chat_window">
+    <div class="top_menu">
+        <div class="title">Chat History Viewer</div>
+    </div>
+    <div style="display:flex; padding: 10px; gap: 10px;">
+        <input id="searchBox" class="form-control" placeholder="Search files..." style="flex-grow: 1;">
+        <button id="searchBtn" class="btn btn-info btn-sm">Search</button>
+    </div>
+    <div style="display:flex; gap:20px; padding:10px;">
+        <div style="width:200px;">
+            <ul id="fileList"></ul>
+        </div>
+        <div style="flex-grow:1;">
+            <textarea id="fileContent" style="width:100%; height:100%;" readonly>Select file to view contents.</textarea>
+        </div>
+    </div>
+
+    <div class="bottom_wrapper clearfix" style="display: none;"></div>
+
+    <div class="message_template" style="display:none;">
+        <li class="message">
+            <div class="avatar"></div>
+            <div class="text_wrapper">
+                <div class="text"></div>
+            </div>
+        </li>
+    </div>
+</div>
+
+<!-- TICKET MANAGEMENT WINDOW -->
+<div class="chat_window" style="top: calc(50% + 550px);">
+    <div class="top_menu">
+        <div class="title">Ticket Management</div>
+    </div>
+
+    <div style="padding: 15px;">
+        <div class="row text-center mb-3">
+            <div class="col">
+                <h5>Open</h5>
+                <div id="ticketOpenCount" class="badge badge-warning p-2">0</div>
+            </div>
+            <div class="col">
+                <h5>Closed</h5>
+                <div id="ticketClosedCount" class="badge badge-success p-2">0</div>
+            </div>
+            <div class="col">
+                <h5>Total</h5>
+                <div id="ticketTotalCount" class="badge badge-info p-2">0</div>
+            </div>
+        </div>
+
+        <table class="table table-bordered table-sm">
+            <thead class="thead-light">
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="ticketTableBody">
+                <!-- Filled via JS -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- KNOWLEDGE BASE MANAGEMENT WINDOW -->
+<div class="chat_window" style="top: calc(50% + 1100px);">
+    <div class="top_menu">
+        <div class="title">Knowledge Base Management</div>
+    </div>
+
+    <div style="padding: 15px;">
+        <button class="btn btn-success mb-3" onclick="openAddKBModal()">➕ Add Article</button>
+
+        <table class="table table-bordered table-sm">
+            <thead class="thead-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="kbTableBody">
+                <!-- Filled with KB items from DB -->
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="footer">
+    This is the admin dashboard. &#169; <a style="color:white;">MAV25</a>
+</div>
+
+<script>
+    /* ------------------ CHAT HISTORY VIEWER ------------------- */
+    // Toggle login panel
+    $("#accountBtn").click(function() {
+        $("#accountPanel").slideToggle(300);
+    });
+
+    // Logout Button
+    $("#logoutBtn").click(function(){
+        window.location.href = "/";
+    });
+
+    // Load all chat files
+    function loadFiles() {
+        fetch("/chat_files")
+        .then(res => res.json())
+        .then(files => {
+            files.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+            window.allFiles = files; // store globally
+            displayFiles(files);
+        });
+    }
+
+    function displayFiles(files) {
+        const box = document.getElementById("fileList");
+        box.innerHTML = "";
+        if (files.length === 0) {
+            box.innerHTML = "<div>No chat logs found.</div>";
+            return;
+        }
+        files.forEach(f => {
+            const el = document.createElement("div");
+            el.className = "file-item";
+            el.textContent = f;
+            el.onclick = () => loadFileContent(f);
+            box.appendChild(el);
+        });
+    }
+
+    function loadFileContent(filename) {
+        fetch(`/chat_file/${filename}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("fileContent").textContent = data.content;
+        });
+    }
+
+    // Search function
+    document.getElementById("searchBtn").onclick = () => {
+        const term = document.getElementById("searchBox").value.toLowerCase();
+        const filtered = window.allFiles.filter(f => f.toLowerCase().includes(term));
+        displayFiles(filtered);
+    };
+
+    loadFiles();
+
+    /* ------------------ TICKET MANAGEMENT ------------------- */
+
+    function loadTickets() {
+    fetch("/get_tickets")
+        .then(r => r.json())
+        .then(data => {
+            let tbody = document.getElementById("ticketTableBody");
+            tbody.innerHTML = "";
+
+            let openCount = 0, closedCount = 0;
+
+            data.forEach(ticket => {
+                if (ticket.status === "open") openCount++;
+                if (ticket.status === "closed") closedCount++;
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${ticket.id}</td>
+                        <td>${ticket.user}</td>
+                        <td>${ticket.subject}</td>
+                        <td>${ticket.status}</td>
+                        <td>
+                            <button class="btn btn-sm btn-success" onclick="closeTicket(${ticket.id})">
+                                Close
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteTicket(${ticket.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            fetch("/ticket_analytics")
+                .then(r => r.json())
+                .then(stats => {
+                    document.getElementById("ticketOpenCount").textContent = stats.open;
+                    document.getElementById("ticketClosedCount").textContent = stats.closed;
+                    document.getElementById("ticketTotalCount").textContent = stats.total;
+                });
+        });
+    }
+
+    function closeTicket(id) {
+        fetch("/close_ticket?id=" + id)
+            .then(() => loadTickets());
+    }
+
+    function deleteTicket(id) {
+        fetch(`/admin/Ticket_delete/${id}`, { method: "DELETE" })
+            .then(() => loadTickets());
+    }
+
+    loadTickets();
+
+    /* ---------------- KNOWLEDGE BASE MANAGEMENT ---------------- */
+
+    function loadKnowledgeBase() {
+        fetch("/admin/kb")
+            .then(res => res.json())
+            .then(data => {
+                const body = document.getElementById("kbTableBody");
+                body.innerHTML = "";
+
+                data.forEach(item => {
+                    body.innerHTML += `
+                        <tr>
+                            <td>${item.id}</td>
+                            <td>${item.title}</td>
+                            <td>${item.updated}</td>
+                            <td>
+                                <button class="btn btn-primary btn-sm" onclick="editKB(${item.id})">Edit</button>
+                                <button class="btn btn-danger btn-sm" onclick="deleteKB(${item.id})">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            });
+    }
+
+    function openAddKBModal() {
+        const title = prompt("Enter article title:");
+        if (!title) return;
+
+        const content = prompt("Enter article content:");
+        if (!content) return;
+
+        fetch("/admin/kb_add", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, content })
+        }).then(() => loadKnowledgeBase());
+    }
+
+    function editKB(id) {
+        const newTitle = prompt("New title:");
+        if (!newTitle) return;
+
+        const newContent = prompt("New content:");
+        if (!newContent) return;
+
+        fetch(`/admin/kb_update/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: newTitle, content: newContent })
+        }).then(() => loadKnowledgeBase());
+    }
+
+    function deleteKB(id) {
+        fetch(`/admin/kb_delete/${id}`, { method: "DELETE" })
+            .then(() => loadKnowledgeBase());
+    }
+
+    /* Load both systems on page load */
+    loadTickets();
+    loadKnowledgeBase();
+
+</script>
+</body>
+</html>

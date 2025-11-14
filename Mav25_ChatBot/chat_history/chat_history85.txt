@@ -1,0 +1,5 @@
+Chat Start:
+[2025-11-14 12:54:27] User: can i get help with resetting my password?
+[2025-11-14 12:54:29] Bot: Here's what I found in the KB:
+• If you have forgotten your password, click on the 'Forgot Password' link on the login page. Enter your registered email address and you will receive reset instructions.
+• Your account may become locked after multiple failed login attempts. Wait 30 minutes or contact support.

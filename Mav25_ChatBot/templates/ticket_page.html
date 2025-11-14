@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Support Ticket</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <style>
+        body { background: #f2f4f7; }
+        .ticket-container {
+            max-width: 600px;
+            background: white;
+            padding: 25px;
+            margin: 50px auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn-submit { background: #4e919c; color: white; }
+        .btn-submit:hover { background: #3c6f77; }
+        #successMessage { display: none; }
+        .btn-back { display:none; background: #4e919c; color: white; }
+        .btn-back:hover { background: #3c6f77; }
+    </style>
+</head>
+
+<body>
+
+<div class="ticket-container">
+    <h3 class="text-center mb-3">Submit a Support Ticket</h3>
+
+    <form id="ticketForm">
+        <div class="form-group">
+            <label>Subject</label>
+            <input type="text" class="form-control" name="title" required>
+        </div>
+
+        <div class="form-group">
+            <label>Your Email</label>
+            <input type="email" class="form-control" name="email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea class="form-control" name="description" rows="4" required></textarea>
+        </div>
+
+        <button class="btn btn-submit btn-block">Submit Ticket</button>
+    </form>
+
+    <div id="successMessage" class="alert alert-success text-center mt-3">
+        ✔ Your ticket has been submitted!
+    </div>
+    <div>
+        <button class="btn btn-back btn-block mt-3">Back to Home Page</button> 
+    </div>
+</div>
+
+<script>
+document.getElementById("ticketForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const formData = new FormData(this);
+
+    fetch("/submit_ticket", {
+        method: "POST",
+        body: formData
+    })
+    .then(r => r.text())
+    .then(response => {
+        if (response === "success") {
+            document.getElementById("successMessage").style.display = "block";
+            document.getElementById("btn-back").style.display = "block";
+            document.getElementById("ticketForm").reset();
+        }
+    });
+});
+</script>
+
+</body>
+</html>

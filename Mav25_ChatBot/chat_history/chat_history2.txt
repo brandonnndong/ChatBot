@@ -1,0 +1,4 @@
+Chat Start:
+
+13/11 21:21:50 User: hello 
+13/11 21:21:50 BOT: Error: AI unavailable.

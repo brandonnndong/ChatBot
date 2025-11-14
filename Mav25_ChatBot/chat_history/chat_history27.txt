@@ -1,0 +1,7 @@
+Chat Start:
+
+14/11 01:50:55 User: hello 
+14/11 01:50:55 BOT: Error: AI unavailable.
+
+14/11 01:51:16 User: can i speak to a representative? 
+14/11 01:51:16 BOT: Error: AI unavailable.
